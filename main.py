@@ -5,6 +5,7 @@ from src.extractor import extract_text, extract_fields
 from src.validator import validate_fields
 from src.report import generate_report
 from src.logger import configure_logging
+from src.deduplication import calculate_hash
 
 
 def main():
@@ -23,12 +24,30 @@ def main():
 
     documents = []
     errors = []
+    processed_hashes = {}
+    duplicates = []
 
     for file in pdf_files:
 
         logging.info(f"Processando: {file.name}")
 
         try:
+            file_hash = calculate_hash(file)
+
+            if file_hash in processed_hashes:
+                original = processed_hashes[file_hash]
+
+                duplicates.append({
+                    "arquivo": file.name,
+                    "original": original
+                })
+
+                logging.warning(
+                    f"{file.name} é duplicado de {original}"
+                )
+
+                continue
+
             text = extract_text(file)
             data = extract_fields(text)
             validated_data = validate_fields(data)
@@ -37,6 +56,8 @@ def main():
                 "arquivo": file.name,
                 **validated_data
             })
+
+            processed_hashes[file_hash] = file.name
 
             logging.info(f"{file.name} processado com sucesso")
 
@@ -48,10 +69,10 @@ def main():
 
             logging.error(f"{file.name}: {error}")
 
-    output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.parent.mkdir(parents=True, exist_ok=True)
 
     try:
-        generate_report(documents, errors, output_path)
+        generate_report(documents, errors, duplicates, output_path)
     except Exception:
         logging.exception("Falha ao gerar relatório")
         raise
@@ -59,6 +80,7 @@ def main():
     logging.info(f"Relatório gerado: {output_path}")
     logging.info(f"Documentos processados: {len(documents)}")
     logging.info(f"Documentos com erros: {len(errors)}")
+    logging.info(f"Documentos duplicados: {len(duplicates)}")
     logging.info("Processamento finalizado")
 
 

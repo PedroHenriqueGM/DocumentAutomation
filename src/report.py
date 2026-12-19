@@ -1,7 +1,7 @@
 import pandas as pd
 
 
-def generate_report(documents, errors, output_path):
+def generate_report(documents, errors, duplicates, output_path):
 
     df_documents = pd.DataFrame(
         documents,
@@ -12,6 +12,11 @@ def generate_report(documents, errors, output_path):
         errors,
         columns=["arquivo", "erro"]
     )
+
+    df_duplicates = pd.DataFrame(
+    duplicates,
+    columns=["arquivo", "original"]
+)
 
     df_documents["valor"] = df_documents["valor"].map(float)
 
@@ -28,6 +33,12 @@ def generate_report(documents, errors, output_path):
             sheet_name="Erros",
             index=False
         )
+
+        df_duplicates.to_excel(
+            writer,
+            sheet_name="Duplicados",
+            index=False
+)
 
         sheet = writer.sheets["Processados"]
 
