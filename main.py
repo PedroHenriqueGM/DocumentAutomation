@@ -1,5 +1,6 @@
 from pathlib import Path
 from src.extractor import extract_text
+from src.extractor import extract_text, extract_fields
 
 
 def main():
@@ -11,8 +12,9 @@ def main():
         print(f"\nDocumento: {file.name}")
 
         text = extract_text(file)
+        data = extract_fields(text)
 
-        print(text)
+        print(data)
 
 
 if __name__ == "__main__":
