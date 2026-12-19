@@ -1,6 +1,6 @@
 from pathlib import Path
-from src.extractor import extract_text
 from src.extractor import extract_text, extract_fields
+from src.validator import validate_fields
 
 
 def main():
@@ -11,10 +11,16 @@ def main():
     for file in pdf_files:
         print(f"\nDocumento: {file.name}")
 
-        text = extract_text(file)
-        data = extract_fields(text)
+        try:
+            text = extract_text(file)
+            data = extract_fields(text)
+            validated_data = validate_fields(data)
 
-        print(data)
+            print("Processado com sucesso:")
+            print(validated_data)
+
+        except Exception as error:
+            print(f"Erro ao processar documento: {error}")
 
 
 if __name__ == "__main__":
