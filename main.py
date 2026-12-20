@@ -6,6 +6,7 @@ from src.validator import validate_fields
 from src.report import generate_report
 from src.logger import configure_logging
 from src.deduplication import calculate_hash
+import argparse
 
 
 def main():
