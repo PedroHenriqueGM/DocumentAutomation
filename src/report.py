@@ -5,7 +5,8 @@ def generate_report(documents, errors, duplicates, output_path):
 
     df_documents = pd.DataFrame(
         documents,
-        columns=["arquivo", "numero", "emitente", "data", "valor"]
+        columns=["arquivo", "numero", "emitente", "data", "valor", "tipo",
+        "destinatario"]
     )
 
     df_errors = pd.DataFrame(
